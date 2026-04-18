@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Bateria Realista</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);min-height:100vh;display:flex;flex-direction:column;align-items:center;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#fff;padding:10px;position:relative}
+h1{font-size:clamp(1.2rem,6vw,2rem);text-shadow:0 0 20px rgba(255,150,50,0.5);letter-spacing:2px;text-align:center}
+.subtitle{color:#aaa;font-size:clamp(0.7rem,3vw,0.9rem);margin:5px 0}
+.drum-kit{position:relative;width:min(900px,95vw);height:auto;aspect-ratio:900/520;margin:5px auto}
+.drum-pad{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.05s;user-select:none;touch-action:manipulation;text-align:center}
+.drum-pad:active,.drum-pad.hit{transform:scale(0.93)}
+.drum-pad .name{font-size:clamp(0.55rem,2.5vw,0.7rem);font-weight:700;text-transform:uppercase;letter-spacing:1px;pointer-events:none}
+.drum-pad .key{font-size:clamp(0.5rem,2.2vw,0.65rem);margin-top:2px;opacity:0.7;pointer-events:none}
+#kick{width:clamp(100px,17vw,150px);height:clamp(100px,17vw,150px);bottom:2%;left:50%;transform:translateX(-50%);background:radial-gradient(circle at 35% 35%,#8B4513,#5C2E00,#3a1d00);border:4px solid #2a1500;box-shadow:0 8px 30px rgba(0,0,0,0.7),inset 0 0 40px rgba(0,0,0,0.5);color:#ddd}
+#kick:active,#kick.hit{transform:translateX(-50%) scale(0.95)}
+#snare{width:clamp(80px,13vw,115px);height:clamp(80px,13vw,115px);bottom:25%;left:20%;background:radial-gradient(circle at 35% 35%,#f5f5f0,#d4d4cc,#b8b8b0);border:4px solid #999;box-shadow:0 6px 25px rgba(0,0,0,0.6);color:#333}
+#snare:active,#snare.hit{box-shadow:0 0 35px rgba(255,255,255,0.5)}
+#hihat{width:clamp(70px,12vw,105px);height:clamp(70px,12vw,105px);bottom:27%;left:5%;background:radial-gradient(circle at 35% 35%,#ffd700,#daa520,#b8860b);border:3px solid #8B7500;color:#333}
+#hihat:active,#hihat.hit{box-shadow:0 0 35px rgba(255,215,0,0.6)}
+#openhat{width:clamp(65px,10vw,90px);height:clamp(65px,10vw,90px);bottom:48%;left:2%;background:radial-gradient(circle at 35% 35%,#ffe44d,#daa520,#c5960a);border:3px solid #8B7500}
+#tom1{width:clamp(70px,11vw,100px);height:clamp(70px,11vw,100px);top:15%;left:28%;background:radial-gradient(circle at 35% 35%,#c0392b,#96281b,#7a1f15);border:4px solid #5a1510}
+#tom2{width:clamp(75px,12vw,105px);height:clamp(75px,12vw,105px);top:13%;left:44%;background:radial-gradient(circle at 35% 35%,#c0392b,#96281b,#7a1f15);border:4px solid #5a1510}
+#tom3{width:clamp(80px,14vw,120px);height:clamp(80px,14vw,120px);bottom:19%;right:13%;background:radial-gradient(circle at 35% 35%,#c0392b,#96281b,#7a1f15);border:4px solid #5a1510}
+#crash{width:clamp(75px,12vw,110px);height:clamp(75px,12vw,110px);top:5%;left:11%;background:radial-gradient(circle at 35% 35%,#ffd700,#daa520,#b8860b);border:3px solid #8B7500}
+#crash:active,#crash.hit{box-shadow:0 0 40px rgba(255,215,0,0.7)}
+#ride{width:clamp(80px,13vw,120px);height:clamp(80px,13vw,120px);top:4%;right:9%;background:radial-gradient(circle at 35% 35%,#ffe44d,#daa520,#c5960b);border:3px solid #8B7500}
+#ride:active,#ride.hit{box-shadow:0 0 40px rgba(255,215,0,0.7)}
+#rim{width:clamp(55px,9vw,80px);height:clamp(55px,9vw,80px);bottom:38%;right:5%;background:radial-gradient(circle at 35% 35%,#e8e8e0,#c8c8c0,#a8a8a0);border:3px solid #888;border-radius:50%}
+#cowbell{width:clamp(50px,8.5vw,75px);height:clamp(50px,8.5vw,75px);top:30%;right:1%;background:radial-gradient(circle at 35% 35%,#777,#555,#333);border:3px solid #222;border-radius:12px}
+#tambourine{width:clamp(60px,9.5vw,85px);height:clamp(60px,9.5vw,85px);bottom:50%;right:18%;background:radial-gradient(circle at 35% 35%,#f0e68c,#daa520,#b8860b);border:3px solid #8B7500}
+.controls{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap;justify-content:center;align-items:center}
+.controls label{font-size:clamp(0.7rem,3vw,0.85rem);color:#ccc}
+.controls input[type="range"]{width:min(120px,30vw);accent-color:#e67e22}
+.btn{padding:6px 12px;background:linear-gradient(180deg,#e67e22,#d35400);border:none;color:#fff;border-radius:6px;cursor:pointer;font-size:clamp(0.7rem,3vw,0.85rem);font-weight:600;touch-action:manipulation}
+.metro-light{width:12px;height:12px;border-radius:50%;background:#333;transition:background 0.05s}
+.metro-light.on{background:#0f0;box-shadow:0 0 10px #0f0}
+.keymap-info{margin:10px;padding:8px 12px;background:rgba(255,255,255,0.05);border-radius:10px;font-size:clamp(0.6rem,2.5vw,0.75rem);color:#999;text-align:center}
+.sound-wave{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,0.4);animation:wave 0.6s ease-out forwards;pointer-events:none;z-index:10}
+@keyframes wave{0%{transform:scale(0.5);opacity:1}100%{transform:scale(2.5);opacity:0}}
+.credito{position:fixed;bottom:8px;right:12px;font-size:clamp(0.7rem,3vw,0.85rem);color:rgba(255,255,255,0.5);font-family:monospace;z-index:999;background:rgba(0,0,0,0.3);padding:4px 8px;border-radius:8px;backdrop-filter:blur(4px);pointer-events:none}
+</style>
+</head>
+<body>
+<h1>🥁 BATERIA</h1>
+<p class="subtitle">Toque nos pads ou use teclado</p>
+<div class="controls">
+<label>Vol:<input type="range" id="volume" min="0" max="100" value="75"></label>
+<label>BPM:<input type="range" id="bpm" min="40" max="240" value="120"><span id="bpmVal">120</span></label>
+<button class="btn" id="metroBtn">▶ Metrônomo</button>
+<div class="metro-light" id="metroLight"></div>
+<button class="btn" id="demoBtn">🎵 Demo</button>
+</div>
+<div class="drum-kit" id="drumKit">
+<div class="drum-pad" id="crash" data-sound="crash"><span class="name">Crash</span><span class="key">Q</span></div>
+<div class="drum-pad" id="tom1" data-sound="tom1"><span class="name">Tom 1</span><span class="key">R</span></div>
+<div class="drum-pad" id="tom2" data-sound="tom2"><span class="name">Tom 2</span><span class="key">T</span></div>
+<div class="drum-pad" id="ride" data-sound="ride"><span class="name">Ride</span><span class="key">U</span></div>
+<div class="drum-pad" id="hihat" data-sound="hihat"><span class="name">Hi-Hat</span><span class="key">A</span></div>
+<div class="drum-pad" id="openhat" data-sound="openhat"><span class="name">Open HH</span><span class="key">S</span></div>
+<div class="drum-pad" id="snare" data-sound="snare"><span class="name">Caixa</span><span class="key">D</span></div>
+<div class="drum-pad" id="kick" data-sound="kick"><span class="name">Bumbo</span><span class="key">␣</span></div>
+<div class="drum-pad" id="tom3" data-sound="tom3"><span class="name">Floor</span><span class="key">F</span></div>
+<div class="drum-pad" id="rim" data-sound="rim"><span class="name">Rim</span><span class="key">G</span></div>
+<div class="drum-pad" id="cowbell" data-sound="cowbell"><span class="name">Cowbell</span><span class="key">H</span></div>
+<div class="drum-pad" id="tambourine" data-sound="tambourine"><span class="name">Tambor</span><span class="key">J</span></div>
+<div class="pedal"></div>
+</div>
+<div class="keymap-info">Q=Crash | R=Tom1 | T=Tom2 | U=Ride | A=HiHat | S=OpenHH | D=Caixa | ␣=Bumbo | F=Floor | G=Rim | H=Cowbell | J=Tamborim</div>
+<div class="credito">Pedro-CR</div>
+<script>
+(function(){
+let ctx=null,masterGain=null;
+function ensureAudio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();masterGain=ctx.createGain();masterGain.gain.value=0.75;masterGain.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume()}
+document.getElementById('volume').oninput=e=>{if(masterGain)masterGain.gain.value=e.target.value/100};
+const sounds={
+kick:()=>{ensureAudio();let t=ctx.currentTime;let osc=ctx.createOscillator();let g=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(160,t);osc.frequency.exponentialRampToValueAtTime(35,t+0.15);g.gain.setValueAtTime(1.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.5);osc.connect(g);g.connect(masterGain);osc.start(t);osc.stop(t+0.5);let c=ctx.createOscillator();let cg=ctx.createGain();c.type='triangle';c.frequency.setValueAtTime(800,t);c.frequency.exponentialRampToValueAtTime(100,t+0.03);cg.gain.setValueAtTime(0.8,t);cg.gain.exponentialRampToValueAtTime(0.001,t+0.06);c.connect(cg);cg.connect(masterGain);c.start(t);c.stop(t+0.06)},
+snare:()=>{ensureAudio();let t=ctx.currentTime;let osc=ctx.createOscillator();let og=ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(200,t);osc.frequency.exponentialRampToValueAtTime(100,t+0.1);og.gain.setValueAtTime(0.7,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.15);osc.connect(og);og.connect(masterGain);osc.start(t);osc.stop(t+0.15);let buf=ctx.createBuffer(1,ctx.sampleRate*0.2,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let filter=ctx.createBiquadFilter();filter.type='highpass';filter.frequency.value=1500;let ng=ctx.createGain();ng.gain.setValueAtTime(0.6,t);ng.gain.exponentialRampToValueAtTime(0.001,t+0.2);noise.connect(filter);filter.connect(ng);ng.connect(masterGain);noise.start(t);noise.stop(t+0.2)},
+hihat:()=>{ensureAudio();let t=ctx.currentTime;let buf=ctx.createBuffer(1,ctx.sampleRate*0.1,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=8000;bp.Q.value=2;let hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=5000;let g=ctx.createGain();g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.08);noise.connect(bp);bp.connect(hp);hp.connect(g);g.connect(masterGain);noise.start(t);noise.stop(t+0.08)},
+openhat:()=>{ensureAudio();let t=ctx.currentTime;let buf=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=7000;bp.Q.value=1.5;let hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=4000;let g=ctx.createGain();g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.4);noise.connect(bp);bp.connect(hp);hp.connect(g);g.connect(masterGain);noise.start(t);noise.stop(t+0.4)},
+tom1:()=>{ensureAudio();let t=ctx.currentTime;let osc=ctx.createOscillator();let g=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(300,t);osc.frequency.exponentialRampToValueAtTime(150,t+0.25);g.gain.setValueAtTime(0.8,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.25);osc.connect(g);g.connect(masterGain);osc.start(t);osc.stop(t+0.25)},
+tom2:()=>{ensureAudio();let t=ctx.currentTime;let osc=ctx.createOscillator();let g=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(220,t);osc.frequency.exponentialRampToValueAtTime(110,t+0.3);g.gain.setValueAtTime(0.8,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);osc.connect(g);g.connect(masterGain);osc.start(t);osc.stop(t+0.3)},
+tom3:()=>{ensureAudio();let t=ctx.currentTime;let osc=ctx.createOscillator();let g=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(140,t);osc.frequency.exponentialRampToValueAtTime(70,t+0.35);g.gain.setValueAtTime(0.8,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.35);osc.connect(g);g.connect(masterGain);osc.start(t);osc.stop(t+0.35)},
+crash:()=>{ensureAudio();let t=ctx.currentTime;let buf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=6000;bp.Q.value=0.8;let hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=3000;let g=ctx.createGain();g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.001,t+1.2);noise.connect(bp);bp.connect(hp);hp.connect(g);g.connect(masterGain);noise.start(t);noise.stop(t+1.2);[523,659,784,1047].forEach(f=>{let osc=ctx.createOscillator();let og=ctx.createGain();osc.type='sine';osc.frequency.value=f;og.gain.setValueAtTime(0.08,t);og.gain.exponentialRampToValueAtTime(0.001,t+1);osc.connect(og);og.connect(masterGain);osc.start(t);osc.stop(t+1)})},
+ride:()=>{ensureAudio();let t=ctx.currentTime;let buf=ctx.createBuffer(1,ctx.sampleRate*1,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=9000;bp.Q.value=1.2;let hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;let g=ctx.createGain();g.gain.setValueAtTime(0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.8);noise.connect(bp);bp.connect(hp);hp.connect(g);g.connect(masterGain);noise.start(t);noise.stop(t+0.8);let osc=ctx.createOscillator();let og=ctx.createGain();osc.type='sine';osc.frequency.value=800;og.gain.setValueAtTime(0.15,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.6);osc.connect(og);og.connect(masterGain);osc.start(t);osc.stop(t+0.6)},
+rim:()=>{ensureAudio();let t=ctx.currentTime;let osc=ctx.createOscillator();let g=ctx.createGain();osc.type='square';osc.frequency.setValueAtTime(800,t);osc.frequency.exponentialRampToValueAtTime(400,t+0.03);g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);osc.connect(g);g.connect(masterGain);osc.start(t);osc.stop(t+0.06);let buf=ctx.createBuffer(1,ctx.sampleRate*0.05,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let ng=ctx.createGain();ng.gain.setValueAtTime(0.3,t);ng.gain.exponentialRampToValueAtTime(0.001,t+0.04);let hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=2000;noise.connect(hp);hp.connect(ng);ng.connect(masterGain);noise.start(t);noise.stop(t+0.04)},
+cowbell:()=>{ensureAudio();let t=ctx.currentTime;[560,845].forEach(f=>{let osc=ctx.createOscillator();let g=ctx.createGain();osc.type='square';osc.frequency.value=f;g.gain.setValueAtTime(0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);osc.connect(g);g.connect(masterGain);osc.start(t);osc.stop(t+0.3)});let buf=ctx.createBuffer(1,ctx.sampleRate*0.1,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let g=ctx.createGain();g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.1);let bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=3;noise.connect(bp);bp.connect(g);g.connect(masterGain);noise.start(t);noise.stop(t+0.1)},
+tambourine:()=>{ensureAudio();let t=ctx.currentTime;let buf=ctx.createBuffer(1,ctx.sampleRate*0.15,ctx.sampleRate);let d=buf.getChannelData(0);for(let i=0;i<buf.length;i++)d[i]=Math.random()*2-1;let noise=ctx.createBufferSource();noise.buffer=buf;let bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=6000;bp.Q.value=2;let g=ctx.createGain();g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);noise.connect(bp);bp.connect(g);g.connect(masterGain);noise.start(t);noise.stop(t+0.12);[4000,5200,6500].forEach(f=>{let osc=ctx.createOscillator();let og=ctx.createGain();osc.type='sine';osc.frequency.value=f;og.gain.setValueAtTime(0.06,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.1);osc.connect(og);og.connect(masterGain);osc.start(t);osc.stop(t+0.1)})}
+};
+function triggerPad(pad){let s=pad.dataset.sound;if(s&&sounds[s]){sounds[s]();pad.classList.add('hit');setTimeout(()=>pad.classList.remove('hit'),100);let w=document.createElement('div');w.className='sound-wave';w.style.cssText=`left:50%;top:50%;width:${pad.offsetWidth}px;height:${pad.offsetHeight}px;margin-left:-${pad.offsetWidth/2}px;margin-top:-${pad.offsetHeight/2}px;border-color:rgba(255,255,255,0.3)`;pad.appendChild(w);setTimeout(()=>w.remove(),600)}}
+document.querySelectorAll('.drum-pad').forEach(p=>{p.addEventListener('mousedown',e=>{e.preventDefault();triggerPad(p)});p.addEventListener('touchstart',e=>{e.preventDefault();triggerPad(p)})});
+const keyMap={' ':'kick','d':'snare','a':'hihat','s':'openhat','q':'crash','u':'ride','r':'tom1','t':'tom2','f':'tom3','g':'rim','h':'cowbell','j':'tambourine'};
+document.addEventListener('keydown',e=>{if(e.repeat)return;let s=keyMap[e.key.toLowerCase()];if(s){let p=document.querySelector(`[data-sound="${s}"]`);if(p)triggerPad(p)}});
+let metroInt=null,metroPlaying=false;
+document.getElementById('metroBtn').onclick=function(){ensureAudio();metroPlaying=!metroPlaying;this.textContent=metroPlaying?'⏹ Parar':'▶ Metrônomo';if(metroPlaying){let bpm=parseInt(document.getElementById('bpm').value);let intv=60000/bpm;let beat=0;metroInt=setInterval(()=>{let t=ctx.currentTime;let osc=ctx.createOscillator();let g=ctx.createGain();osc.type='sine';osc.frequency.value=beat%4===0?1200:800;g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.05);osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+0.05);let l=document.getElementById('metroLight');l.classList.add('on');setTimeout(()=>l.classList.remove('on'),80);beat++},intv)}else clearInterval(metroInt)};
+document.getElementById('bpm').oninput=function(){document.getElementById('bpmVal').innerText=this.value;if(metroPlaying){clearInterval(metroInt);metroPlaying=false;document.getElementById('metroBtn').click()}};
+let demoPlaying=false;
+document.getElementById('demoBtn').onclick=function(){if(demoPlaying)return;demoPlaying=true;this.innerText='🎵 Tocando...';ensureAudio();let bpm=parseInt(document.getElementById('bpm').value);let bt=60/bpm;let p=[{s:'kick',t:0},{s:'hihat',t:0},{s:'hihat',t:0.5},{s:'snare',t:1},{s:'hihat',t:1},{s:'hihat',t:1.5},{s:'kick',t:2},{s:'hihat',t:2},{s:'hihat',t:2.5},{s:'snare',t:3},{s:'hihat',t:3},{s:'hihat',t:3.5},{s:'kick',t:4},{s:'hihat',t:4},{s:'hihat',t:4.5},{s:'snare',t:5},{s:'hihat',t:5},{s:'crash',t:5},{s:'hihat',t:5.5},{s:'kick',t:5.5},{s:'hihat',t:6},{s:'hihat',t:6.5},{s:'snare',t:7},{s:'hihat',t:7},{s:'tom1',t:7.5},{s:'kick',t:8},{s:'hihat',t:8},{s:'hihat',t:8.5},{s:'snare',t:9},{s:'hihat',t:9},{s:'hihat',t:9.5},{s:'kick',t:10},{s:'hihat',t:10},{s:'hihat',t:10.5},{s:'snare',t:11},{s:'hihat',t:11},{s:'hihat',t:11.5},{s:'kick',t:12},{s:'hihat',t:12},{s:'hihat',t:12.5},{s:'snare',t:13},{s:'hihat',t:13},{s:'crash',t:13},{s:'ride',t:13.5},{s:'kick',t:14},{s:'hihat',t:14},{s:'hihat',t:14.5},{s:'snare',t:15},{s:'hihat',t:15},{s:'hihat',t:15.5}];
+p.forEach(n=>{setTimeout(()=>{let pad=document.querySelector(`[data-sound="${n.s}"]`);if(pad)triggerPad(pad)},n.t*bt*1000)});setTimeout(()=>{demoPlaying=false;document.getElementById('demoBtn').innerText='🎵 Demo'},16*bt*1000+100)};
+})();
+</script>
+</body>
+</html>
